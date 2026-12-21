@@ -1,5 +1,9 @@
-const E = require('../engine.js'); const assert = require('assert');
+const E = require('../engine.js'); const I = require('../icons.js'); const assert = require('assert');
+const fs = require('fs'); const path = require('path');
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('✓', name); };
+const ROOT = path.join(__dirname, '..');
+const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/u;
+const OLD_GLYPHS = '◐◑◒◓△▽◁▷□◇○⊕⊗⊞⊠∩∪⊂⊃♤♧⌂⊥∧⊙⊐🍎🐶🚗🌙⭐🎈🐟🌳🏠⚽🍌🐱🦋🎵☂️🚲🧠✨⏸👶📋👨‍👩‍👧🚀📈🌟🧒🔊🎯👆⚖👀⌫✓✔✘👍⏱💪🌱📊⚠⬆⬇🖨⬇';
 t('rotation items: exactly one option is a rotation of target', () => {
   E.makeRotationItems().forEach((it, i) => {
     const rk = E.rotKeys(it.target);
@@ -41,6 +45,42 @@ t('picture span scoring', () => {
   assert.strictEqual(E.scorePictureTrial(['a', 'b'], ['a', 'b']), 2);
   assert.strictEqual(E.scorePictureTrial(['a', 'b'], ['b', 'a']), 1);
   assert.strictEqual(E.scorePictureTrial(['a', 'b'], ['a', 'c']), 0);
+});
+t('picture / symbol banks are font-independent ids with matching SVGs', () => {
+  assert.strictEqual(E.PICS.length, 16);
+  assert.strictEqual(new Set(E.PICS).size, 16);
+  E.PICS.forEach(id => {
+    assert.ok(/^[a-z]+$/.test(id), id);
+    assert.ok(I.pic(id).includes('<svg'), 'pic svg ' + id);
+    assert.ok(I.PIC_NAMES[id], 'pic name ' + id);
+  });
+  assert.strictEqual(E.GLYPHS.length, 22);
+  assert.strictEqual(new Set(E.GLYPHS).size, 22);
+  E.GLYPHS.forEach(id => {
+    assert.ok(/^[A-Za-z]+$/.test(id), id);
+    assert.ok(I.glyph(id).includes('<svg'), 'glyph svg ' + id);
+  });
+  assert.strictEqual(E.CODE_SYMBOLS.length, 9);
+  assert.strictEqual(new Set(E.CODE_SYMBOLS).size, 9);
+  E.CODE_SYMBOLS.forEach(id => {
+    assert.ok(/^[A-Za-z]+$/.test(id), id);
+    assert.ok(I.code(id).includes('<svg'), 'code svg ' + id);
+  });
+  ['brain', 'sparkle', 'child', 'clipboard', 'family', 'rocket', 'chart', 'star', 'timer', 'scale'].forEach(name => {
+    assert.ok(I.ui(name).includes('<svg'), 'ui svg ' + name);
+  });
+});
+t('shipped UI files do not rely on raw emoji or symbol fonts', () => {
+  ['index.html', 'app.js', 'engine.js', 'icons.js', 'style.css'].forEach(file => {
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    assert.ok(!EMOJI_RE.test(text), file + ' still contains emoji/symbol glyphs');
+    for (const ch of OLD_GLYPHS) assert.ok(!text.includes(ch), file + ' still contains ' + ch);
+  });
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(html.includes('icons.js'));
+  assert.ok(!html.includes('🧠'));
+  assert.ok(html.includes('rel="icon"'));
+  assert.ok(html.includes('image/svg+xml'));
 });
 t('symbol search: present flag correct', () => {
   E.makeSymbolSearch(80).forEach(r => assert.strictEqual(r.search.some(g => r.targets.includes(g)), r.present));

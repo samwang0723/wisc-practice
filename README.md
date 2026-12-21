@@ -2,7 +2,7 @@
 
 線上版：https://samwang0723.github.io/wisc-practice/
 
-仿照 WISC-V 五大指數架構的**原創**居家練習題（6–16 歲），純 HTML/CSS/JS，無後端，紀錄存在瀏覽器 localStorage。
+仿照 WISC-V 五大指數架構的**原創**居家練習題（6–16 歲），純 HTML/CSS/JS，無後端，紀錄存在瀏覽器 localStorage。介面圖示、圖畫記憶圖片與符號題皆使用內嵌 SVG，不依賴系統 emoji 字型。
 
 | 指數 | 分測驗 |
 |---|---|

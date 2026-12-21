@@ -271,7 +271,7 @@
   }
 
   // ---------- 工作記憶：圖畫記憶廣度 ----------
-  var PICS = ['🍎', '🐶', '🚗', '🌙', '⭐', '🎈', '🐟', '🌳', '🏠', '⚽', '🍌', '🐱', '🦋', '🎵', '☂️', '🚲'];
+  var PICS = ['apple', 'dog', 'car', 'moon', 'star', 'balloon', 'fish', 'tree', 'house', 'ball', 'banana', 'cat', 'butterfly', 'music', 'umbrella', 'bike'];
   function makePictureSpan() {
     var r = rng(31337), trials = [];
     for (var n = 2; n <= 7; n++) {
@@ -294,7 +294,7 @@
   }
 
   // ---------- 處理速度：符號搜尋 / 符號替代 ----------
-  var GLYPHS = ['◐', '◑', '◒', '◓', '△', '▽', '◁', '▷', '□', '◇', '○', '⊕', '⊗', '⊞', '⊠', '∩', '∪', '⊂', '⊃', '♤', '♧', '⌂'];
+  var GLYPHS = ['halfL', 'halfR', 'halfB', 'halfT', 'triU', 'triD', 'triL', 'triR', 'square', 'diamond', 'circle', 'circPlus', 'circX', 'sqPlus', 'sqX', 'cap', 'cup', 'subL', 'subR', 'spade', 'club', 'house'];
   function makeSymbolSearch(n) {
     var r = rng(5150), rows = [];
     for (var i = 0; i < (n || 80); i++) {
@@ -307,7 +307,7 @@
     }
     return rows;
   }
-  var CODE_SYMBOLS = ['⊥', '∧', '⊙', '⊐', '×', '∪', '=', '◇', '∩'];
+  var CODE_SYMBOLS = ['tee', 'wedge', 'bullseye', 'sqsupset', 'times', 'cup', 'equals', 'diamond', 'cap'];
   function makeCoding(n) {
     var r = rng(8080), out = [], last = 0;
     while (out.length < (n || 150)) { var d = 1 + Math.floor(r() * 9); if (d !== last) { out.push(d); last = d; } }
@@ -417,8 +417,8 @@
     makeMatrixItems: makeMatrixItems, cellKey: cellKey,
     makeWeightItems: makeWeightItems, weightOf: weightOf, WEIGHTS: WEIGHTS,
     makeDigitSpan: makeDigitSpan, checkSpan: checkSpan,
-    makePictureSpan: makePictureSpan, scorePictureTrial: scorePictureTrial,
-    makeSymbolSearch: makeSymbolSearch, makeCoding: makeCoding, CODE_SYMBOLS: CODE_SYMBOLS, speedScore: speedScore,
+    makePictureSpan: makePictureSpan, scorePictureTrial: scorePictureTrial, PICS: PICS,
+    makeSymbolSearch: makeSymbolSearch, makeCoding: makeCoding, GLYPHS: GLYPHS, CODE_SYMBOLS: CODE_SYMBOLS, speedScore: speedScore,
     SUBTESTS: SUBTESTS, INDEXES: INDEXES, meta: meta, expected: expected, scaled: scaled, composite: composite,
     percentile: percentile, category: category, scoreAll: scoreAll, growth: growth
   };
