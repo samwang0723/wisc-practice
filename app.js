@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var E = window.Engine;
+  var I = window.Icons;
   var $app = document.getElementById('app');
   var ORDER = ['BD', 'SI', 'MR', 'DS', 'CD', 'VC', 'FW', 'VP', 'PS', 'SS'];
   var IDX_COLOR = { VCI: 'var(--VCI)', VSI: 'var(--VSI)', FRI: 'var(--FRI)', WMI: 'var(--WMI)', PSI: 'var(--PSI)' };
@@ -10,6 +11,8 @@
 
   // ---------- 共用 ----------
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function icon(name, cls) { return I.ui(name, cls); }
+  function heading(tag, name, text) { return '<' + tag + ' class="with-icon">' + icon(name) + '<span>' + text + '</span></' + tag + '>'; }
   function render(html) { cleanups.forEach(function (f) { try { f(); } catch (e) {} }); cleanups = []; $app.innerHTML = html; window.scrollTo(0, 0); }
   function q(sel) { return $app.querySelector(sel); }
   function qa(sel) { return Array.prototype.slice.call($app.querySelectorAll(sel)); }
@@ -26,7 +29,7 @@
     var t0 = performance.now(), done = false;
     function tick() {
       var e = (performance.now() - t0) / 1000, left = Math.max(0, sec - e);
-      if (el) { el.querySelector('.fill').style.width = (left / (total || sec) * 100) + '%'; el.querySelector('.txt').textContent = '⏱ ' + Math.ceil(left) + ' 秒'; }
+      if (el) { el.querySelector('.fill').style.width = (left / (total || sec) * 100) + '%'; el.querySelector('.txt').innerHTML = icon('timer', 'icon sm') + '<span>' + Math.ceil(left) + ' 秒</span>'; }
       if (left <= 0 && !done) { done = true; clearInterval(iv); onEnd && onEnd(); }
     }
     var iv = setInterval(tick, 100); tick();
@@ -80,7 +83,7 @@
     return str.split('').map(function (ch) { var s = W_SHAPE[ch]; return '<svg class="wicon" viewBox="0 0 40 40" width="34" height="34">' + shapeSVG(s[0], s[1], 'solid', 20, 20, 16) + '</svg>'; }).join('');
   }
   function scaleHTML(l, r) {
-    return '<div class="scale"><div class="pan">' + wIcons(l) + '</div><div class="fulcrum">⚖️<div class="tri"></div></div><div class="pan">' + (r ? wIcons(r) : '<span class="qmark">？</span>') + '</div></div>';
+    return '<div class="scale"><div class="pan">' + wIcons(l) + '</div><div class="fulcrum">' + icon('scale', 'icon scale-icon') + '<div class="tri"></div></div><div class="pan">' + (r ? wIcons(r) : '<span class="qmark">？</span>') + '</div></div>';
   }
 
   // ---------- 首頁 ----------
@@ -95,16 +98,16 @@
         }).join('') + '</div></div>';
     }).join('');
     render(
-      '<div class="card hero"><div class="emoji">🧠✨</div><h1>小腦袋大冒險</h1><div class="muted">兒童認知能力居家練習（6–16 歲）</div>' +
+      '<div class="card hero"><div class="emoji">' + icon('brain', 'icon xl') + icon('sparkle', 'icon lg') + '</div><h1>小腦袋大冒險</h1><div class="muted">兒童認知能力居家練習（6–16 歲）</div>' +
       '<p class="note" style="text-align:left;margin-top:14px">本測驗仿照魏氏兒童智力量表（WISC-V）的五大指數架構，<b>題目全部為原創練習題</b>，常模為自訂估算。最後的總分只能當作居家參考，<b>不是正式的 WISC 智商</b>。如有發展或學習上的疑慮，請找臨床／諮商心理師做正式評估。</p></div>' +
-      (cur && cur.results ? '<div class="card"><h2>⏸ 有未完成的測驗</h2><p>' + esc(cur.name || '孩子') + '（' + cur.age + ' 歲 ' + cur.months + ' 個月），已完成 ' + Object.keys(cur.results).length + ' 項。</p><div class="row"><button class="btn blue" id="resume">繼續作答</button><button class="btn sec" id="drop">放棄並重新開始</button></div></div>' : '') +
-      '<div class="card"><h2>👶 孩子資料</h2><div class="row"><label class="field"><span>暱稱（選填）</span><input type="text" id="name" maxlength="20" placeholder="例如：小寶"></label>' +
+      (cur && cur.results ? '<div class="card">' + heading('h2', 'pause', '有未完成的測驗') + '<p>' + esc(cur.name || '孩子') + '（' + cur.age + ' 歲 ' + cur.months + ' 個月），已完成 ' + Object.keys(cur.results).length + ' 項。</p><div class="row"><button class="btn blue" id="resume">繼續作答</button><button class="btn sec" id="drop">放棄並重新開始</button></div></div>' : '') +
+      '<div class="card">' + heading('h2', 'child', '孩子資料') + '<div class="row"><label class="field"><span>暱稱（選填）</span><input type="text" id="name" maxlength="20" placeholder="例如：小寶"></label>' +
       '<label class="field"><span>年齡</span><select id="age">' + ages + '</select></label><label class="field"><span>&nbsp;</span><select id="months">' + months + '</select></label></div>' +
       '<label class="chip" style="max-width:340px"><input type="checkbox" id="voice" checked> 用語音唸題目與數字（需裝置支援）</label></div>' +
-      '<div class="card"><h2>📋 選擇要做的測驗</h2><p class="small muted">全部做完約 40–60 分鐘，可以分次完成（進度會自動保存）。建議至少每個指數做一項，總分才有意義。</p>' + chips + '</div>' +
-      '<div class="card"><h2>👨‍👩‍👧 施測小提醒</h2><ul class="small"><li>選安靜、光線好的地方，用平板最好；家長坐在孩子旁邊。</li><li>作答時不要提示答案、也不要告訴孩子對錯，只給鼓勵（「很努力喔！」）。</li><li>類同、詞彙兩項由家長聽孩子口頭回答後，依畫面的評分指引按 0／1／2 分。</li><li>有計時的題目時間到會自動跳下一題。孩子累了可以休息，之後再繼續。</li></ul></div>' +
-      '<div class="row center"><button class="btn big" id="start">開始測驗 🚀</button></div>' +
-      (hist.length ? '<div class="card"><h2>📈 歷史紀錄</h2>' + hist.slice().reverse().map(function (h) {
+      '<div class="card">' + heading('h2', 'clipboard', '選擇要做的測驗') + '<p class="small muted">全部做完約 40–60 分鐘，可以分次完成（進度會自動保存）。建議至少每個指數做一項，總分才有意義。</p>' + chips + '</div>' +
+      '<div class="card">' + heading('h2', 'family', '施測小提醒') + '<ul class="small"><li>選安靜、光線好的地方，用平板最好；家長坐在孩子旁邊。</li><li>作答時不要提示答案、也不要告訴孩子對錯，只給鼓勵（「很努力喔！」）。</li><li>類同、詞彙兩項由家長聽孩子口頭回答後，依畫面的評分指引按 0／1／2 分。</li><li>有計時的題目時間到會自動跳下一題。孩子累了可以休息，之後再繼續。</li></ul></div>' +
+      '<div class="row center"><button class="btn big" id="start">開始測驗 ' + icon('rocket', 'icon btn-icon') + '</button></div>' +
+      (hist.length ? '<div class="card">' + heading('h2', 'chart', '歷史紀錄') + hist.slice().reverse().map(function (h) {
         return '<div class="hist-item"><div class="sc">' + (h.scored.total ? h.scored.total.score : '—') + '</div><div class="spacer">' + esc(h.name || '孩子') + '・' + h.age + ' 歲 ' + h.months + ' 個月<div class="small muted">' + new Date(h.date).toLocaleString('zh-TW') + '・' + h.scored.subtests.length + ' 項測驗</div></div><button class="btn sm sec" data-view="' + h.id + '">查看</button><button class="btn sm sec" data-del="' + h.id + '">刪除</button></div>';
       }).join('') + '</div>' : '')
     );
@@ -137,8 +140,8 @@
   function bindTop() { on('#quit', function () { if (confirm('提早結束？已完成的項目會計分，未做的不列入。')) finish(); }); }
   function complete(id, raw, detail) {
     S.results[id] = raw; S.detail[id] = detail || {}; save(CKEY, S);
-    render('<div class="card hero"><div class="emoji">🌟</div><h2>「' + E.meta(id).name + '」完成！</h2><p>好棒！休息一下喝口水再繼續吧。</p>' +
-      '<div class="row center"><button class="btn big" id="go">' + (remaining().length ? '下一關 ➜' : '看結果 🎉') + '</button></div></div>');
+    render('<div class="card hero"><div class="emoji">' + icon('star', 'icon xl') + '</div><h2>「' + E.meta(id).name + '」完成！</h2><p>好棒！休息一下喝口水再繼續吧。</p>' +
+      '<div class="row center"><button class="btn big" id="go">' + (remaining().length ? '下一關 ' + icon('arrowRight', 'icon btn-icon') : '看結果 ' + icon('party', 'icon btn-icon')) + '</button></div></div>');
     on('#go', nextSubtest);
   }
 
@@ -157,7 +160,7 @@
   function intro(id) {
     var it = INTRO[id], m = E.meta(id);
     render(topbar(id) + '<div class="card"><h2>' + m.name + '</h2><p class="note"><b>給家長：</b>' + it.parent + '</p>' +
-      '<p class="prompt" style="font-size:1.3rem">🧒「' + it.kid + '」</p><div class="row center"><button class="btn big" id="begin">開始</button><button class="btn sec" id="skip">略過這項</button></div></div>');
+      '<p class="prompt kid-line" style="font-size:1.3rem">' + icon('kidTalk', 'icon') + '「' + it.kid + '」</p><div class="row center"><button class="btn big" id="begin">開始</button><button class="btn sec" id="skip">略過這項</button></div></div>');
     bindTop();
     on('#begin', function () { RUN[id](id); });
     on('#skip', function () { S.skipped.push(id); save(CKEY, S); nextSubtest(); });
@@ -172,7 +175,7 @@
       var html = id === 'SI' ? '<span class="w">' + it.a + '</span> 和 <span class="w">' + it.b + '</span><br><span style="font-size:1.1rem">哪裡相同（像）？</span>'
         : '<span class="w" style="font-size:2.6rem">' + it.w + '</span><br><span style="font-size:1.1rem">是什麼意思？</span>';
       render(topbar(id) + '<div class="card"><div class="small muted">第 ' + (i + 1) + ' / ' + items.length + ' 題</div><div class="prompt">' + html + '</div>' +
-        '<div class="row center"><button class="btn sm sec" id="say">🔊 唸題目</button></div>' +
+        '<div class="row center"><button class="btn sm sec" id="say">' + icon('speaker', 'icon btn-icon') + ' 唸題目</button></div>' +
         '<h3>家長評分指引</h3><div class="guide"><div><b style="color:#059669">2 分</b>' + it.two + '</div><div><b style="color:#d97706">1 分</b>' + it.one + '</div><div><b style="color:#dc2626">0 分</b>' + it.zero + '、或不知道</div>' +
         '<div class="small muted" style="margin-top:6px">意思相近的說法都可給分；答案含糊時可追問一次「可以多說一點嗎？」。</div></div>' +
         '<div class="scorebtns"><button class="btn red" data-s="0">0 分</button><button class="btn" style="background:#f59e0b;box-shadow:0 4px 0 #b45309" data-s="1">1 分</button><button class="btn green" data-s="2">2 分</button></div></div>');
@@ -191,8 +194,8 @@
       if (i >= items.length || fails >= 2) return complete(id, total, { scores: scores });
       var it = items[i], n = it.n, state = it.p.map(function () { return 0; }), finished = false;
       render(topbar(id) + '<div class="card"><div class="small muted">第 ' + (i + 1) + ' / ' + items.length + ' 題</div>' + TIMER_HTML +
-        '<div class="bd-wrap"><div><h3 class="center" style="text-align:center">目標 🎯</h3><div style="max-width:300px;margin:0 auto">' + blockPatternSVG(it.p, n) + '</div></div>' +
-        '<div><h3 style="text-align:center">點我拼拼看 👆</h3><div class="bd-grid" style="grid-template-columns:repeat(' + n + ',1fr)">' +
+        '<div class="bd-wrap"><div><h3 class="center with-icon" style="justify-content:center">目標 ' + icon('target') + '</h3><div style="max-width:300px;margin:0 auto">' + blockPatternSVG(it.p, n) + '</div></div>' +
+        '<div><h3 class="with-icon" style="justify-content:center">點我拼拼看 ' + icon('point') + '</h3><div class="bd-grid" style="grid-template-columns:repeat(' + n + ',1fr)">' +
         state.map(function (s, k) { return '<button data-k="' + k + '" aria-label="方格' + (k + 1) + '"><svg viewBox="0 0 10 10">' + tileSVG(0, 0, 0, 10) + '</svg></button>'; }).join('') +
         '</div></div></div><div class="feedback" id="fb"></div><div class="row center"><button class="btn sm sec" id="giveup">放棄這題</button></div></div>');
       bindTop();
@@ -200,7 +203,7 @@
       function end(ok) {
         if (finished) return; finished = true; tm.stop();
         var sc = E.scoreBlock(it, ok, tm.elapsed()); scores.push(sc); total += sc; fails = sc ? 0 : fails + 1;
-        q('#fb').textContent = ok ? '完成！太厲害了 🎉' : '時間到，沒關係！';
+        q('#fb').innerHTML = ok ? '完成！太厲害了 ' + icon('party') : '時間到，沒關係！';
         later(function () { i++; show(); }, 900);
       }
       on('.bd-grid button', function (e, el) {
@@ -255,7 +258,7 @@
   function digitSpan(id) {
     var D = E.makeDigitSpan(), phase = 'forward', L = 0, t = 0, total = 0, fails = 0, longest = { forward: 0, backward: 0 }, phaseTotals = { forward: 0, backward: 0 };
     function phaseIntro() {
-      render(topbar(id) + '<div class="card hero"><div class="emoji">' + (phase === 'forward' ? '➡️' : '⬅️') + '</div><h2>' + (phase === 'forward' ? '順著說' : '倒著說') + '</h2>' +
+      render(topbar(id) + '<div class="card hero"><div class="emoji">' + icon(phase === 'forward' ? 'arrowRight' : 'arrowLeft', 'icon xl') + '</div><h2>' + (phase === 'forward' ? '順著說' : '倒著說') + '</h2>' +
         '<p class="prompt" style="font-size:1.2rem">' + (phase === 'forward' ? '記住數字，照一樣的順序按出來。<br>例如看到 3、8，就按 3、8。' : '記住數字，倒過來按。<br>例如看到 3、8，就按 8、3。') + '</p><button class="btn big" id="go">準備好了</button></div>');
       bindTop(); on('#go', trial);
     }
@@ -266,7 +269,7 @@
         return complete(id, total, { forward: phaseTotals.forward, backward: phaseTotals.backward, longestF: longest.forward, longestB: longest.backward });
       }
       var seq = list[L][t];
-      render(topbar(id) + '<div class="card"><div class="small muted">' + (phase === 'forward' ? '順著說' : '倒著說') + '・' + seq.length + ' 個數字・第 ' + (t + 1) + ' 次</div><div class="digit-show" id="ds">👀</div><div class="feedback">仔細看喔！</div></div>');
+      render(topbar(id) + '<div class="card"><div class="small muted">' + (phase === 'forward' ? '順著說' : '倒著說') + '・' + seq.length + ' 個數字・第 ' + (t + 1) + ' 次</div><div class="digit-show" id="ds">' + icon('eyes', 'icon xl') + '</div><div class="feedback">仔細看喔！</div></div>');
       bindTop();
       var k = 0;
       function step() {
@@ -279,7 +282,7 @@
         var ans = [];
         render(topbar(id) + '<div class="card"><div class="prompt" style="font-size:1.2rem">' + (phase === 'forward' ? '照順序按出來' : '倒過來按出來') + '</div><div class="answer-line" id="al"></div>' +
           '<div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (d) { return '<button data-d="' + d + '">' + d + '</button>'; }).join('') +
-          '<button data-x="1">⌫</button><button data-d="0">0</button><button data-ok="1" style="background:var(--green)">✓</button></div></div>');
+          '<button data-x="1" aria-label="刪除">' + icon('backspace', 'icon lg') + '</button><button data-d="0">0</button><button data-ok="1" aria-label="確定" style="background:var(--green)">' + icon('check', 'icon lg') + '</button></div></div>');
         bindTop();
         function upd() { q('#al').textContent = ans.join(' '); }
         on('[data-d]', function (e, el) { if (ans.length < 12) { ans.push(+el.dataset.d); upd(); } });
@@ -302,15 +305,15 @@
     function trial() {
       if (L >= T.length || stop) return complete(id, total, { longest: longest });
       var tr = T[L][t];
-      render(topbar(id) + '<div class="card"><div class="small muted">' + tr.seq.length + ' 張圖・第 ' + (t + 1) + ' 次</div>' + TIMER_HTML + '<div class="prompt" style="font-size:1.1rem">記住圖片和順序（從左到右）</div><div class="pics">' + tr.seq.map(function (p, k) { return '<div>' + p + '</div>'; }).join('') + '</div></div>');
+      render(topbar(id) + '<div class="card"><div class="small muted">' + tr.seq.length + ' 張圖・第 ' + (t + 1) + ' 次</div>' + TIMER_HTML + '<div class="prompt" style="font-size:1.1rem">記住圖片和順序（從左到右）</div><div class="pics">' + tr.seq.map(function (p) { return '<div>' + I.pic(p) + '</div>'; }).join('') + '</div></div>');
       bindTop();
       timer(tr.show, q('.timer'), pick);
       function pick() {
         var ans = [];
         render(topbar(id) + '<div class="card"><div class="prompt" style="font-size:1.1rem">照剛才的順序點出圖片（' + tr.seq.length + ' 張）</div><div class="picgrid">' +
-          tr.options.map(function (p, k) { return '<button data-k="' + k + '">' + p + '</button>'; }).join('') + '</div><div class="row center"><button class="btn sm sec" id="reset">重選</button><button class="btn sm sec" id="dunno">想不起來</button></div></div>');
+          tr.options.map(function (p, k) { return '<button data-k="' + k + '" aria-label="' + esc(I.PIC_NAMES[p] || p) + '">' + I.pic(p) + '</button>'; }).join('') + '</div><div class="row center"><button class="btn sm sec" id="reset">重選</button><button class="btn sm sec" id="dunno">想不起來</button></div></div>');
         bindTop();
-        function draw() { qa('.picgrid button').forEach(function (b) { var p = tr.options[+b.dataset.k], o = ans.indexOf(p); b.classList.toggle('sel', o >= 0); b.innerHTML = p + (o >= 0 ? '<span class="ord">' + (o + 1) + '</span>' : ''); }); }
+        function draw() { qa('.picgrid button').forEach(function (b) { var p = tr.options[+b.dataset.k], o = ans.indexOf(p); b.classList.toggle('sel', o >= 0); b.innerHTML = I.pic(p) + (o >= 0 ? '<span class="ord">' + (o + 1) + '</span>' : ''); }); }
         on('.picgrid button', function (e, b) {
           var p = tr.options[+b.dataset.k]; if (ans.indexOf(p) >= 0) return; ans.push(p); draw();
           if (ans.length === tr.seq.length) later(done, 300);
@@ -331,23 +334,23 @@
   function symbolSearch(id) {
     var rows = E.makeSymbolSearch(120), practice = E.makeSymbolSearch(123).slice(120), r = 0, correct = 0, wrongN = 0, mode = 'practice', p = 0, tm = null;
     function rowHTML(row) {
-      return '<div class="ss-row glyph">' + row.targets.map(function (g) { return '<span class="t">' + g + '</span>'; }).join('') + '<span class="bar"></span>' + row.search.map(function (g) { return '<span class="s">' + g + '</span>'; }).join('') + '</div>';
+      return '<div class="ss-row">' + row.targets.map(function (g) { return '<span class="t">' + I.glyph(g) + '</span>'; }).join('') + '<span class="bar"></span>' + row.search.map(function (g) { return '<span class="s">' + I.glyph(g) + '</span>'; }).join('') + '</div>';
     }
     function screen(row, extra) {
       render(topbar(id) + '<div class="card">' + (mode === 'test' ? TIMER_HTML : '<div class="note">練習題（不計分）</div>') + '<div class="small muted center" style="text-align:center">左邊藍底的符號，有沒有出現在右邊？</div>' + rowHTML(row) +
-        '<div class="row center"><button class="btn big green" data-a="1">✔ 有</button><button class="btn big red" data-a="0">✘ 沒有</button></div><div class="feedback" id="fb">' + (extra || '') + '</div>' +
+        '<div class="row center"><button class="btn big green" data-a="1">' + icon('check', 'icon btn-icon') + ' 有</button><button class="btn big red" data-a="0">' + icon('cross', 'icon btn-icon') + ' 沒有</button></div><div class="feedback" id="fb">' + (extra || '') + '</div>' +
         (mode === 'test' ? '<div class="small muted" style="text-align:center">已作答 ' + (correct + wrongN) + ' 題</div>' : '') + '</div>');
       bindTop();
     }
     function prac() {
       if (p >= practice.length) {
-        render(topbar(id) + '<div class="card hero"><h2>練習結束！</h2><p>接下來要計時 120 秒，越快越準越好。</p><button class="btn big" id="go">開始計時 ⏱</button></div>');
+        render(topbar(id) + '<div class="card hero"><h2>練習結束！</h2><p>接下來要計時 120 秒，越快越準越好。</p><button class="btn big" id="go">開始計時 ' + icon('timer', 'icon btn-icon') + '</button></div>');
         bindTop(); return on('#go', function () { mode = 'test'; testRow(); });
       }
       var row = practice[p]; screen(row);
       on('[data-a]', function (e, el) {
         var ok = (+el.dataset.a === 1) === row.present;
-        q('#fb').textContent = ok ? '答對了！👍' : '再看一次：' + (row.present ? '有出現喔' : '沒有出現喔');
+        q('#fb').innerHTML = ok ? '答對了！' + icon('thumbs') : '再看一次：' + (row.present ? '有出現喔' : '沒有出現喔');
         later(function () { p++; prac(); }, ok ? 600 : 1600);
       });
     }
@@ -368,22 +371,22 @@
   // ---------- 處理速度：符號替代 ----------
   function coding(id) {
     var seq = E.makeCoding(150), sym = E.CODE_SYMBOLS, order = E.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], E.rng(99)), i = 0, correct = 0, wrongN = 0, mode = 'practice', p = 0, prac = [3, 7, 1], t0 = null, ended = false;
-    var keyHTML = '<div class="codekey glyph">' + sym.map(function (g, k) { return '<div><div class="d">' + (k + 1) + '</div><div class="g">' + g + '</div></div>'; }).join('') + '</div>';
+    var keyHTML = '<div class="codekey">' + sym.map(function (g, k) { return '<div><div class="d">' + (k + 1) + '</div><div class="g">' + I.code(g) + '</div></div>'; }).join('') + '</div>';
     function screen(d, nexts, timed) {
       render(topbar(id) + '<div class="card">' + (timed ? '<div class="timer"><div class="fill"></div><div class="txt"></div></div>' : '<div class="note">練習題（不計分）</div>') + keyHTML +
         '<div class="code-q"><div class="cur">' + d + '</div><div class="next">' + nexts.join('　') + '</div></div>' +
-        '<div class="codebtns glyph">' + order.map(function (k) { return '<button data-k="' + k + '">' + sym[k] + '</button>'; }).join('') + '</div><div class="feedback" id="fb"></div></div>');
+        '<div class="codebtns">' + order.map(function (k) { return '<button data-k="' + k + '" aria-label="符號' + (k + 1) + '">' + I.code(sym[k]) + '</button>'; }).join('') + '</div><div class="feedback" id="fb"></div></div>');
       bindTop();
     }
     function practice() {
       if (p >= prac.length) {
-        render(topbar(id) + '<div class="card hero"><h2>練習結束！</h2><p>接下來要計時 120 秒，看數字點符號，越快越準越好。</p><button class="btn big" id="go">開始計時 ⏱</button></div>');
+        render(topbar(id) + '<div class="card hero"><h2>練習結束！</h2><p>接下來要計時 120 秒，看數字點符號，越快越準越好。</p><button class="btn big" id="go">開始計時 ' + icon('timer', 'icon btn-icon') + '</button></div>');
         bindTop(); return on('#go', function () { mode = 'test'; t0 = performance.now(); test(); });
       }
       screen(prac[p], [], false);
       on('[data-k]', function (e, el) {
         var ok = +el.dataset.k === prac[p] - 1;
-        q('#fb').textContent = ok ? '答對了！👍' : '找找看，' + prac[p] + ' 下面是 ' + sym[prac[p] - 1];
+        q('#fb').innerHTML = ok ? '答對了！' + icon('thumbs') : '找找看，' + prac[p] + ' 下面是 ' + I.code(sym[prac[p] - 1]);
         if (ok) later(function () { p++; practice(); }, 500);
       });
     }
@@ -424,12 +427,12 @@
         '<div class="val" style="width:' + pct(ix.score) + ';background:' + IDX_COLOR[ix.id] + '"></div><div class="mid" style="left:' + pct(100) + '"></div></div><div class="score">' + ix.score + '</div></div>';
     }).join('');
     var rows = sc.subtests.map(function (s) {
-      return '<tr><td><span class="dot" style="background:' + IDX_COLOR[s.index] + '"></span>' + s.name + '</td><td>' + s.raw + (s.max ? ' / ' + s.max : '') + '</td><td>' + s.expected + '</td><td><b>' + s.scaled + '</b>' + (s.flag === 'S' ? ' ⬆️' : s.flag === 'W' ? ' ⬇️' : '') + '</td></tr>';
+      return '<tr><td><span class="dot" style="background:' + IDX_COLOR[s.index] + '"></span>' + s.name + '</td><td>' + s.raw + (s.max ? ' / ' + s.max : '') + '</td><td>' + s.expected + '</td><td><b>' + s.scaled + '</b>' + (s.flag === 'S' ? ' ' + icon('up', 'icon sm') : s.flag === 'W' ? ' ' + icon('down', 'icon sm') : '') + '</td></tr>';
     }).join('');
     var sw = '';
     if (sc.indexes.length >= 2) {
-      sw += sc.strengths.length ? '<p>💪 <b>相對強項：</b>' + sc.strengths.join('、') + '</p>' : '';
-      sw += sc.weaknesses.length ? '<p>🌱 <b>可加強：</b>' + sc.weaknesses.join('、') + '</p>' : '';
+      sw += sc.strengths.length ? '<p class="with-icon">' + icon('muscle') + '<b>相對強項：</b>' + sc.strengths.join('、') + '</p>' : '';
+      sw += sc.weaknesses.length ? '<p class="with-icon">' + icon('seedling') + '<b>可加強：</b>' + sc.weaknesses.join('、') + '</p>' : '';
       if (!sc.strengths.length && !sc.weaknesses.length) sw += '<p>各指數表現相當平均，沒有明顯落差（差距都在 8 分以內）。</p>';
       sw += '<p class="small muted">強弱項是和孩子自己的平均指數比較（±8 分以上），不是和別人比。</p>';
       var tipIds = sc.indexes.filter(function (ix) { return sc.weaknesses.indexOf(ix.name) >= 0; }).map(function (ix) { return ix.id; });
@@ -437,21 +440,21 @@
       sw += '<h3>居家練習建議</h3><ul class="small">' + tipIds.map(function (k) { return '<li><b>' + E.INDEXES.filter(function (x) { return x.id === k; })[0].name + '：</b>' + TIPS[k] + '</li>'; }).join('') + '</ul>';
     } else sw = '<p class="muted">需要至少兩個指數的資料才能比較強弱項。</p>';
     render(
-      '<div class="card"><div class="row"><h1 style="flex:1">📊 ' + esc(rec.name || '孩子') + ' 的結果</h1></div><div class="muted small">' + rec.age + ' 歲 ' + rec.months + ' 個月・' + new Date(rec.date).toLocaleString('zh-TW') + '</div></div>' +
+      '<div class="card"><div class="row">' + heading('h1', 'bars', esc(rec.name || '孩子') + ' 的結果') + '</div><div class="muted small">' + rec.age + ' 歲 ' + rec.months + ' 個月・' + new Date(rec.date).toLocaleString('zh-TW') + '</div></div>' +
       (T ? '<div class="total"><div class="sub">總分（估計）</div><div class="num">' + T.score + '</div><div class="sub" style="font-size:1.15rem;font-weight:800;margin-top:6px">' + T.category + '・百分等級約 ' + pctTxt(T.percentile) + '</div>' +
         '<div class="sub small">大約範圍 ' + T.low + '–' + T.high + '・依 ' + T.nSubtests + ' 項分測驗計算（平均 100、標準差 15）</div></div>' : '') +
-      '<p class="note">⚠️ 這是居家練習的估計分數，題目為原創、常模為自訂的年齡推估，<b>不是經過常模化的正式 WISC 智商</b>，只適合當參考與追蹤自己的進步。</p>' +
+      '<p class="note with-icon">' + icon('warning') + '<span>這是居家練習的估計分數，題目為原創、常模為自訂的年齡推估，<b>不是經過常模化的正式 WISC 智商</b>，只適合當參考與追蹤自己的進步。</span></p>' +
       '<div class="card"><h2>五大指數</h2><div class="bars">' + bars + '</div><div class="small muted">灰線＝100（同齡平均估計），淺綠區＝90–110 一般範圍。</div></div>' +
       '<div class="card"><h2>強項與弱項</h2>' + sw + '</div>' +
       '<div class="card"><h2>分測驗明細</h2><table><thead><tr><th>分測驗</th><th>原始分</th><th>同齡期望</th><th>量表分</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p class="small muted">量表分平均 10、標準差 3（範圍 1–19）。⬆️⬇️＝比孩子自己的平均高或低 3 分以上。</p></div>' +
+      '<p class="small muted with-icon">' + icon('up', 'icon sm') + icon('down', 'icon sm') + '<span>＝比孩子自己的平均高或低 3 分以上。</span></p></div>' +
       '<div class="card small"><h2>計分方式說明</h2><ol>' +
       '<li><b>原始分</b>：各分測驗答對題數或得分（類同、詞彙為家長評 0/1/2；圖形拼構完成 2 分、快速完成 3 分；處理速度＝答對−答錯）。</li>' +
       '<li><b>同齡期望</b>：以自訂公式推估，6 歲到 16 歲之間依成長曲線 f(t)=t(1.6−0.6t) 內插（低年齡成長較快）。</li>' +
       '<li><b>量表分</b>＝10 + 3 ×（原始分 − 期望）÷ 標準差，限制在 1–19。</li>' +
       '<li><b>指數分數</b>：該指數量表分的平均，依分測驗相關（r=0.6）換算成平均 100、標準差 15。</li>' +
       '<li><b>總分</b>：全部已做分測驗的量表分平均，依 r=0.45 換算成平均 100、標準差 15；大約範圍 ±8。</li></ol></div>' +
-      '<div class="row center noprint"><button class="btn blue" id="print">🖨 列印／存成 PDF</button><button class="btn sec" id="json">⬇️ 下載紀錄檔</button><button class="btn" id="home">回首頁</button></div>'
+      '<div class="row center noprint"><button class="btn blue" id="print">' + icon('printer', 'icon btn-icon') + ' 列印／存成 PDF</button><button class="btn sec" id="json">' + icon('download', 'icon btn-icon') + ' 下載紀錄檔</button><button class="btn" id="home">回首頁</button></div>'
     );
     on('#print', function () { window.print(); });
     on('#json', function () {
